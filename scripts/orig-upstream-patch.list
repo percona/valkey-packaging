@@ -1,0 +1,12 @@
+# Upstream versions whose rebuilds may differ from the orig the repo already
+# publishes. use_published_orig builds them on the published orig and records
+# the difference as a debian patch instead of stopping. Add a version only
+# when that published orig is the one to keep, e.g. one made by an earlier
+# pipeline from another commit.
+#
+# <repo>     <source package>       <upstream version>
+#
+# valkey-91 publishes audit 1.0.0 only as 1.0.0-1, made from 5736651 with
+# C11 already in CMakeLists.txt and upstream's packaging/ kept. 1.0.0-3 and
+# later are built from b5ebc556, which changes only README.md and CI files.
+valkey-91    percona-valkey-audit   1.0.0
