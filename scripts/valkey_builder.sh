@@ -1339,7 +1339,9 @@ build_json_rpm() {
 #     from the published ones, dpkg-source records them as a patch.
 #   - Published, different upstream source: stop. One upstream version can't
 #     carry two different sources: use a new upstream version, or put the
-#     change in debian/patches.
+#     change in debian/patches. A version listed in orig-upstream-patch.list
+#     is built on the published orig instead, with the difference recorded as
+#     a patch (see record_upstream_diff).
 #   - Any other HTTP result: stop, so a network problem can't produce an orig
 #     that release refuses later.
 #
@@ -1359,6 +1361,71 @@ build_json_rpm() {
 #     use_published_orig [--generated <path>]... <source name> <upstream version> <tree> [own files]
 #   Own files and generated paths are relative to the top of the tree.
 # ---------------------------------------------------------------------------
+# orig_patch_allowed <repo> <source name> <upstream version>
+#   True when ORIG_PATCH_LIST lists the version. For a listed version a
+#   rebuild whose upstream source differs from the published orig does not
+#   stop: it is built on the published orig with the difference recorded as a
+#   patch. Listing a version is a decision made per repo, for an orig that an
+#   earlier pipeline made from another commit (valkey-91 audit 1.0.0-1).
+ORIG_PATCH_LIST="${BUILDER_SCRIPT_DIR}/orig-upstream-patch.list"
+orig_patch_allowed() {
+    [[ -f "$ORIG_PATCH_LIST" ]] || return 1
+    awk -v r="$1" -v n="$2" -v v="$3" \
+        '$1 !~ /^#/ && $1 == r && $2 == n && $3 == v { found = 1 } END { exit !found }' \
+        "$ORIG_PATCH_LIST"
+}
+
+# record_upstream_diff <tree> <check dir> [generated paths]
+#   Prepare <tree> (this build's upstream source with debian/) to be built on
+#   the published orig, so the source package extracts to exactly the source
+#   this build compiles. The debian/patches series is applied to the tree and
+#   emptied: the published orig may already carry some of those changes in
+#   another form (valkey-91 audit has the C11 change with other comments and
+#   LF line endings), so its patches can't be applied to it one by one.
+#   dpkg-source --auto-commit then records the whole difference between the
+#   published orig and the patched tree as one patch. Generated paths come
+#   from the published orig. Sets ORIG_SOURCE_OPTS.
+record_upstream_diff() {
+    local tree="$1" check="$2"
+    shift 2
+    local generated=("$@")
+    local series="${tree}/debian/patches/series"
+    local p applied=()
+
+    grep -qs 'quilt' "${tree}/debian/source/format" \
+        || die "Recording the upstream difference as a patch needs the 3.0 (quilt) source format"
+
+    if [[ -f "$series" ]]; then
+        while IFS= read -r p || [[ -n "$p" ]]; do
+            p="${p%%#*}"
+            p="${p%% *}"
+            [[ -n "$p" ]] || continue
+            patch -d "$tree" -p1 -s -f < "${tree}/debian/patches/${p}" \
+                || die "debian/patches/${p} does not apply to this build's source"
+            rm -f "${tree}/debian/patches/${p}"
+            applied+=("$p")
+        done < "$series"
+        : > "$series"
+        if [[ "${#applied[@]}" -gt 0 ]]; then
+            log_info "Applied to the tree and folded into the recorded patch: ${applied[*]}"
+        fi
+    fi
+
+    if [[ "${#generated[@]}" -gt 0 ]]; then
+        mkdir -p "${check}/full"
+        tar xzf published.orig.tar.gz -C "${check}/full" --strip-components=1 \
+            || die "Cannot unpack the published orig"
+        for p in "${generated[@]}"; do
+            rm -rf "${tree:?}/${p}"
+            if [[ -e "${check}/full/${p}" ]]; then
+                mkdir -p "$(dirname "${tree}/${p}")"
+                mv "${check}/full/${p}" "${tree}/${p}"
+            fi
+        done
+    fi
+    ORIG_SOURCE_OPTS="--source-option=--auto-commit"
+}
+
 ORIG_SOURCE_OPTS=""
 use_published_orig() {
     local generated=()
@@ -1421,7 +1488,14 @@ use_published_orig() {
     changes="$(diff -rq --no-dereference "${check}/published" "${check}/new" 2>&1 || true)"
     if [[ -n "$changes" ]]; then
         printf '%s\n' "$changes" | sed "s|${check}/||g" | head -50 >&2
-        die "The upstream source of ${name} ${ver} differs from the published ${orig} (first differences above). One upstream version can't carry two different sources: use a new upstream version, or move the change to debian/patches."
+        if ! orig_patch_allowed "$repo" "$name" "$ver"; then
+            die "The upstream source of ${name} ${ver} differs from the published ${orig} (first differences above). One upstream version can't carry two different sources: use a new upstream version, or move the change to debian/patches."
+        fi
+        record_upstream_diff "$tree" "$check" "${generated[@]}"
+        mv published.orig.tar.gz "$orig"
+        rm -rf "$check"
+        log_info "Building ${name} ${ver} on the published ${orig} from ${repo}; this build's upstream differences are recorded as a patch (${ORIG_PATCH_LIST##*/})"
+        return 0
     fi
 
     # Rebuild the tree from the published orig, keeping this build's debian/

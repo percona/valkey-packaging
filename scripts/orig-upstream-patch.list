@@ -1,0 +1,8 @@
+# Upstream versions whose rebuilds may differ from the orig the repo already
+# publishes. use_published_orig builds them on the published orig and records
+# the difference as a debian patch instead of stopping. Add a version only
+# when that published orig is the one to keep, e.g. one made by an earlier
+# pipeline from another commit.
+#
+# <repo>     <source package>       <upstream version>
+#
