@@ -1,22 +1,14 @@
-percona-valkey (9.2.1-1) unstable; urgency=medium
+percona-valkey (9.1.4-1) unstable; urgency=medium
 
-  * Bump to Valkey 9.2.1 (built from the upstream 9.2.1 tag). Bugfix release:
-    restores pre-9.2 TLS certificate loading and fixes several crashes.
+  * Bump to Valkey 9.1.4 (built from the upstream 9.1.4 tag). Security release: fixes CVE-2026-130822.
 
- -- Evgeniy Patlan <evgeniy.patlan@percona.com>  Thu, 26 Nov 2026 12:00:00 +0000
+ -- Evgeniy Patlan <evgeniy.patlan@percona.com>  Fri, 27 Nov 2026 08:00:00 +0000
 
-percona-valkey (9.2.0-1) unstable; urgency=medium
+percona-valkey (9.1.3-1) unstable; urgency=medium
 
-  * Bump to Valkey 9.2.0 (built from the upstream 9.2.0 tag).
-  * Build with BUILD_ZSTD=yes for Zstandard streaming compression, linking the
-    static libzstd shipped in libzstd-dev; upstream requires >= 1.4.7 and links
-    it statically.
-  * Record the lz4 that Valkey 9.2 vendors in deps/lz4 in debian/copyright.
-  * Refresh the patch series against the 9.2 source: 0002 keeps only the
-    deps/lz4 CPPFLAGS hunk, since 9.2 passes CPPFLAGS through src/, linenoise,
-    fpconv and hdr_histogram itself.
+  * Bump to Valkey 9.1.3 (built from the upstream 9.1.3 tag). Security release: fixes GHSA-f4q9-j22m-xqq9.
 
- -- Evgeniy Patlan <evgeniy.patlan@percona.com>  Mon, 12 Oct 2026 18:00:00 +0000
+ -- Evgeniy Patlan <evgeniy.patlan@percona.com>  Tue, 27 Oct 2026 08:00:00 +0000
 
 percona-valkey (9.1.2-1) unstable; urgency=medium
 

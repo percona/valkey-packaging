@@ -1,4 +1,4 @@
-valkey_version = "9.2.1"
+valkey_version = "9.1.4"
 repo_channel   = "release"
 build_region   = "us-east-1"
 
