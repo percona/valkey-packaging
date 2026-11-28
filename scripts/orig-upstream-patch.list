@@ -6,7 +6,3 @@
 #
 # <repo>     <source package>       <upstream version>
 #
-# valkey-91 publishes audit 1.0.0 only as 1.0.0-1, made from 5736651 with
-# C11 already in CMakeLists.txt and upstream's packaging/ kept. 1.0.0-3 and
-# later are built from b5ebc556, which changes only README.md and CI files.
-valkey-91    percona-valkey-audit   1.0.0
