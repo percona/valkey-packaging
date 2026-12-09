@@ -66,7 +66,7 @@
     INSTALL_LIB=%{buildroot}%{_libdir}
 
 Name:           percona-valkey
-Version:        9.1.4
+Version:        9.1.5
 Release:        1%{?dist}
 Summary:        Persistent key-value database
 
@@ -589,6 +589,11 @@ EOF
 %endif
 
 %changelog
+* Wed Dec 09 2026 Evgeniy Patlan <evgeniy.patlan@percona.com> - 9.1.5-1
+- Bump to Valkey 9.1.5 (upstream 9.1.5 tag), security release: fixes
+  CVE-2026-125939, CVE-2026-125940, CVE-2026-125941, CVE-2026-125943,
+  CVE-2026-125944, CVE-2026-125945, CVE-2026-125946 and CVE-2026-125947
+
 * Fri Nov 27 2026 Evgeniy Patlan <evgeniy.patlan@percona.com> - 9.1.4-1
 - Bump to Valkey 9.1.4 (upstream 9.1.4 tag, security release: CVE-2026-130822)
 
