@@ -87,7 +87,7 @@ Region coverage is listed in `packer/release.pkvars.hcl`.
 
 | Component | Version |
 |---|---|
-| Valkey | 9.1.4 |
+| Valkey | 9.1.5 |
 | valkey-json | 1.0.3 |
 | valkey-bloom | 1.0.1 |
 | valkey-search | 1.2.1 |
