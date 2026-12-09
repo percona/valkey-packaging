@@ -1,6 +1,6 @@
 variable "valkey_version" {
   type    = string
-  default = "9.2.1"
+  default = "9.2.2"
 }
 
 variable "repo_channel" {

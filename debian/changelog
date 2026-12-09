@@ -1,3 +1,11 @@
+percona-valkey (9.2.2-1) unstable; urgency=high
+
+  * Bump to Valkey 9.2.2 (built from the upstream 9.2.2 tag). Security release:
+    fixes CVE-2026-125939, CVE-2026-125940, CVE-2026-125941, CVE-2026-125943,
+    CVE-2026-125944, CVE-2026-125945, CVE-2026-125946 and CVE-2026-125947.
+
+ -- Evgeniy Patlan <evgeniy.patlan@percona.com>  Wed, 09 Dec 2026 12:00:00 +0000
+
 percona-valkey (9.2.1-1) unstable; urgency=medium
 
   * Bump to Valkey 9.2.1 (built from the upstream 9.2.1 tag). Bugfix release:
