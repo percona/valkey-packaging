@@ -1,6 +1,7 @@
 percona-valkey-bundle (9.2.2-1) unstable; urgency=high
 
-  * Release 9.2.2; depend on percona-valkey-server >= 9.2.2.
+  * Release 9.2.2; depend on percona-valkey-server >= 9.2.2 and
+    percona-valkey-search >= 1.3.0.
 
  -- Evgeniy Patlan <evgeniy.patlan@percona.com>  Wed, 09 Dec 2026 12:00:00 +0000
 

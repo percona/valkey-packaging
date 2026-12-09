@@ -15,7 +15,7 @@ Depends:
  percona-valkey-server (>= 9.2.2),
  percona-valkey-json (>= 1.0.3),
  percona-valkey-bloom (>= 1.0.1),
- percona-valkey-search (>= 1.2.1),
+ percona-valkey-search (>= 1.3.0),
  percona-valkey-ldap (>= 1.1.1),
  percona-valkey-audit (>= 1.0.0-4),
 Recommends:

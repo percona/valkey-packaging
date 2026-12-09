@@ -14,6 +14,7 @@ Build-Depends:
  pkg-config,
  libssl-dev,
  libsystemd-dev,
+ binutils,
  ca-certificates,
 Standards-Version: 4.7.2
 Homepage: https://github.com/valkey-io/valkey-search
@@ -24,7 +25,7 @@ Architecture: amd64 arm64
 Depends:
  ${shlibs:Depends},
  ${misc:Depends},
- percona-valkey-server (>= 9.0.0),
+ percona-valkey-server (>= 9.1.0),
 Description: Vector and full-text search module for Percona Valkey
  valkey-search provides a search index data type for Percona Valkey via the
  libsearch.so loadable module (FT.CREATE, FT.SEARCH, FT.INFO, FT.AGGREGATE,

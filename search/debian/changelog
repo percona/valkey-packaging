@@ -1,3 +1,16 @@
+percona-valkey-search (1.3.0-1) unstable; urgency=medium
+
+  * Update to upstream valkey-search 1.3.0: BM25STD scoring, FT.HYBRID,
+    cursors, FLOAT16/BFLOAT16 vectors, full-text search in 12 languages,
+    vector range queries and shared vector memory.
+  * Depend on percona-valkey-server >= 9.1.0, the minimum Valkey core for 1.3.
+  * Link libstdc++ statically, as upstream now requires for its module-owned
+    allocator; the allocator-override workaround is no longer needed.
+  * 1.2.x cannot load an RDB with indexes that use features new in 1.3
+    (FLOAT16/BFLOAT16, FILTER, a LANGUAGE other than English).
+
+ -- Evgeniy Patlan <evgeniy.patlan@percona.com>  Wed, 09 Dec 2026 12:00:00 +0000
+
 percona-valkey-search (1.2.1-1) unstable; urgency=medium
 
   * Update to upstream valkey-search 1.2.1.

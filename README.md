@@ -206,7 +206,7 @@ scripts/valkey_builder.sh \
   --search_deps \
   --get_search_sources \
   --build_search_src_rpm --build_search_rpm \
-  --search_version=1.2.1
+  --search_version=1.3.0
 
 # DEB (on a Debian/Ubuntu host) — swap the build flags:
 #   --build_search_src_deb --build_search_deb
@@ -263,7 +263,7 @@ The resulting `percona-valkey-bundle` package depends on `percona-valkey`
 `percona-valkey-bloom`, `percona-valkey-search`, `percona-valkey-ldap`, and
 `percona-valkey-audit`.
 Versions track the curated set from `valkey-io/valkey-bundle` `versions.json`
-(9.2: server 9.2.2, json 1.0.3, bloom 1.0.1, search 1.2.1, ldap 1.1.1; upstream's 9.2 set has json 1.1.0 and search 1.3.0, not packaged yet); audit
+(9.2: server 9.2.2, json 1.0.3, bloom 1.0.1, search 1.3.0, ldap 1.1.1; upstream's 9.2 set has json 1.1.0, not packaged yet); audit
 1.0.0 is a Percona addition. The
 modules are still **not loaded automatically** — enable the ones you want with
 `loadmodule` / `MODULE LOAD`.
@@ -329,7 +329,7 @@ docker build -f docker/Dockerfile.bundle -t percona-valkey-bundle:9.2.2 docker/
 | `--build_search_rpm` | Build the percona-valkey-search binary RPM |
 | `--build_search_src_deb` | Build the percona-valkey-search source DEB |
 | `--build_search_deb` | Build the percona-valkey-search binary DEB |
-| `--search_version=VER` | valkey-search version (default: `1.2.1`) |
+| `--search_version=VER` | valkey-search version (default: `1.3.0`) |
 | `--search_branch=REF` | valkey-search git ref (default: same as `--search_version`) |
 | `--search_repo=URL` | valkey-search source repo (default: `https://github.com/valkey-io/valkey-search.git`) |
 | `--get_bundle_sources` | Assemble the percona-valkey-bundle meta-package source tarball |

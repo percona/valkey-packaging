@@ -38,7 +38,7 @@ spec:
             - name: modules
               mountPath: /shared
         - name: module-search
-          image: perconalab/valkey-mod-search:1.2.1
+          image: perconalab/valkey-mod-search:1.3.0
           command: ["cp", "-a", "/modules/search", "/shared/"]
           volumeMounts:
             - name: modules

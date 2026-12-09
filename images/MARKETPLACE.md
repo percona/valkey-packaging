@@ -90,7 +90,7 @@ Region coverage is listed in `packer/release.pkvars.hcl`.
 | Valkey | 9.2.2 |
 | valkey-json | 1.0.3 |
 | valkey-bloom | 1.0.1 |
-| valkey-search | 1.2.1 |
+| valkey-search | 1.3.0 |
 | valkey-ldap | 1.1.1 |
 | valkey-audit | 1.0.0 |
 | Base OS | Amazon Linux 2023 |

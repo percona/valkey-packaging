@@ -25,7 +25,7 @@ TAG_ADMIN_HARDENED   := $(VALKEY_ADMIN_VERSION)-hardened
 
 MOD_VERSION_json   := 1.0.3
 MOD_VERSION_bloom  := 1.0.1
-MOD_VERSION_search := 1.2.1
+MOD_VERSION_search := 1.3.0
 MOD_VERSION_ldap   := 1.1.1
 MOD_VERSION_audit  := 1.0.0
 
