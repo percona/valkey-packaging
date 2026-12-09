@@ -93,7 +93,7 @@
     INSTALL_LIB=%{buildroot}%{_libdir}
 
 Name:           percona-valkey
-Version:        9.2.1
+Version:        9.2.2
 Release:        1%{?dist}
 Summary:        Persistent key-value database
 
@@ -680,6 +680,11 @@ EOF
 %endif
 
 %changelog
+* Wed Dec 09 2026 Evgeniy Patlan <evgeniy.patlan@percona.com> - 9.2.2-1
+- Bump to Valkey 9.2.2 (upstream 9.2.2 tag), security release: fixes
+  CVE-2026-125939, CVE-2026-125940, CVE-2026-125941, CVE-2026-125943,
+  CVE-2026-125944, CVE-2026-125945, CVE-2026-125946 and CVE-2026-125947
+
 * Thu Nov 26 2026 Evgeniy Patlan <evgeniy.patlan@percona.com> - 9.2.1-1
 - Bump to Valkey 9.2.1 (upstream 9.2.1 tag): bugfix release that restores
   pre-9.2 TLS certificate loading and fixes several crashes in IO threads,

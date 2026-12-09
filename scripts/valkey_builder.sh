@@ -10,9 +10,9 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 readonly PRODUCT="valkey"
 readonly PACKAGE_NAME="percona-valkey"
-readonly DEFAULT_VERSION="9.2.1"
+readonly DEFAULT_VERSION="9.2.2"
 readonly DEFAULT_RELEASE="1"
-readonly DEFAULT_BRANCH="9.2.1"
+readonly DEFAULT_BRANCH="9.2.2"
 readonly DEFAULT_REPO="https://github.com/valkey-io/valkey.git"
 
 # valkey-json module packaging (separate upstream source + version)
@@ -41,13 +41,13 @@ readonly DEFAULT_BLOOM_VERSION="1.0.1"
 # from source at package-build time; separate upstream source + version)
 readonly SEARCH_PACKAGE_NAME="percona-valkey-search"
 readonly DEFAULT_SEARCH_REPO="https://github.com/valkey-io/valkey-search.git"
-readonly DEFAULT_SEARCH_VERSION="1.2.1"
+readonly DEFAULT_SEARCH_VERSION="1.3.0"
 
 # valkey-bundle meta-package: depends on the server + every module, ships no
 # payload of its own. No upstream source to compile — the "source" is a small
 # tarball (README + LICENSE) assembled from this repo's bundle/ dir.
 readonly BUNDLE_PACKAGE_NAME="percona-valkey-bundle"
-readonly DEFAULT_BUNDLE_VERSION="9.2.1"
+readonly DEFAULT_BUNDLE_VERSION="9.2.2"
 
 # valkey-admin packaging (Node.js administration server; separate upstream
 # source + version). Unlike the module packages above this is not a Valkey
@@ -772,6 +772,14 @@ get_search_sources() {
         sed -i '/^#ifndef SAN_BUILD$/{N;s|#ifndef SAN_BUILD\n\(void\* operator new(size_t size) noexcept(false) {\)|#if 0  // percona: disable custom operator new/delete (invalid free() crashes module load on Debian)\n\1|}' "$memov"
         grep -q 'percona: disable custom operator' "$memov" \
             || log_warn "operator-override guard not patched (upstream memory_allocation_overrides.cc changed?)"
+    elif [[ -f "${srcdir}/vmsdk/src/memory_allocation_c_api.cc" ]]; then
+        # valkey-search 1.3.0 replaced that override with a module-owned
+        # allocator: libsearch.so defines malloc/free and operator new/delete
+        # locally, links libstdc++ statically and defers its static
+        # initializers until ValkeyModule_Alloc exists, so nothing allocated by
+        # libc or libstdc++.so reaches ValkeyModule_Free any more. Its post-build
+        # ci/check_module_allocators.sh verifies that, so there is nothing to patch.
+        log_info "valkey-search uses its module-owned allocator; no allocator patch needed"
     else
         log_warn "vmsdk/src/memory_allocation_overrides.cc not found — allocator-override fix not applied (upstream layout changed?)"
     fi
@@ -1117,13 +1125,29 @@ install_deps_search() {
         # picks it up. Amazon Linux 2023 has no gcc-toolset but ships gcc14
         # (binaries named gcc14-g++/gcc14-gcc); RHEL 8/9 use gcc-toolset; OL10 /
         # Fedora already default to gcc >= 12.
+        # valkey-search 1.3.0+ links libstdc++ statically into libsearch.so
+        # (-static-libstdc++; its post-build ci/check_module_allocators.sh fails
+        # the build otherwise), so the chosen compiler also needs libstdc++.a.
+        # gcc-toolset ships it; Amazon's gcc14 and the OL10/Fedora system gcc
+        # need a separate -static package.
         if [[ "$PLATFORM_FAMILY" == "amazon" ]]; then
             $pkg_mgr -y install gcc14 gcc14-c++ || true
+            $pkg_mgr -y install gcc14-libstdc++-static \
+                || log_warn "gcc14-libstdc++-static not installed: valkey-search >= 1.3.0 will not link"
         else
             $pkg_mgr -y install gcc-toolset-13 \
                 || $pkg_mgr -y install gcc-toolset-14 \
                 || $pkg_mgr -y install gcc-toolset-12 \
                 || true
+            # No toolset (OL10 has none of 12-14, Fedora has none at all): the
+            # system gcc builds the module, and its libstdc++.a is in
+            # libstdc++-static, which EL10 keeps in CodeReady Builder / CRB.
+            if ! ls /opt/rh/gcc-toolset-*/enable >/dev/null 2>&1; then
+                $pkg_mgr -y install libstdc++-static \
+                    || $pkg_mgr -y --enablerepo='ol*_codeready_builder' install libstdc++-static \
+                    || $pkg_mgr -y --enablerepo=crb install libstdc++-static \
+                    || log_warn "libstdc++-static not installed: valkey-search >= 1.3.0 will not link"
+            fi
         fi
     else
         export DEBIAN_FRONTEND=noninteractive
